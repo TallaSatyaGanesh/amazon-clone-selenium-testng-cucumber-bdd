@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon.clone — Online Shopping for Electronics, Apparel, Books & More</title>
+    <style>
+        :root {
+            --amz-navy: #131921;
+            --amz-subnav: #232f3e;
+            --amz-orange: #febd69;
+            --amz-orange-hover: #f3a847;
+            --amz-yellow: #ffd814;
+            --amz-yellow-hover: #f7ca00;
+            --amz-buy-orange: #ffa41c;
+            --amz-buy-hover: #fa8900;
+            --amz-bg: #e3e6e6;
+            --amz-teal: #007185;
+            --amz-red: #cc0c39;
+            --amz-green: #067d62;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Amazon Ember", Arial, sans-serif; }
+        body { background-color: var(--amz-bg); color: #0f1111; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* TOP AMAZON NAVBAR */
+        header { position: sticky; top: 0; z-index: 1000; }
+        .nav-belt {
+            background-color: var(--amz-navy);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            gap: 14px;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: baseline;
+            padding: 6px 8px;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+        }
+        .nav-logo:hover, .nav-item:hover { border-color: white; }
+        .logo-text { font-size: 23px; font-weight: 800; letter-spacing: -0.5px; }
+        .logo-dot { color: var(--amz-orange); font-size: 14px; font-weight: 700; }
+        .logo-smile {
+            display: block;
+            width: 58px;
+            height: 8px;
+            border-bottom: 3px solid var(--amz-orange);
+            border-radius: 50%;
+            margin-top: -4px;
+            margin-left: 14px;
+        }
+
+        .nav-location {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 8px;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .nav-location:hover { border-color: white; }
+        .nav-line-1 { font-size: 12px; color: #cccccc; display: block; }
+        .nav-line-2 { font-size: 14px; font-weight: 700; color: #ffffff; display: block; }
+
+        /* SEARCH BAR */
+        .nav-search {
+            flex: 1;
+            display: flex;
+            height: 40px;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .nav-search:focus-within { outline: 3px solid var(--amz-orange); }
+        #category-select {
+            background: #f3f3f3;
+            border: none;
+            border-right: 1px solid #cdcdcd;
+            padding: 0 10px;
+            font-size: 12px;
+            color: #555;
+            cursor: pointer;
+        }
+        #search-box {
+            flex: 1;
+            border: none;
+            padding: 0 12px;
+            font-size: 15px;
+            outline: none;
+        }
+        #search-btn {
+            background: var(--amz-orange);
+            border: none;
+            width: 46px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #search-btn:hover { background: var(--amz-orange-hover); }
+
+        .nav-item {
+            padding: 6px 9px;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .nav-cart-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            position: relative;
+        }
+        .cart-icon-box { position: relative; font-size: 28px; line-height: 1; }
+        #cart-badge {
+            position: absolute;
+            top: -4px;
+            left: 11px;
+            color: var(--amz-orange);
+            font-size: 16px;
+            font-weight: 800;
+            background: transparent;
+        }
+
+        /* SUB-NAVBAR */
+        .nav-main {
+            background-color: var(--amz-subnav);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 4px 16px;
+            gap: 6px;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        .subnav-link {
+            padding: 6px 10px;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+            white-space: nowrap;
+            color: white;
+            text-decoration: none;
+        }
+        .subnav-link:hover { border-color: white; }
+
+        /* PAGES */
+        .page { display: none; flex: 1; }
+        .page.active { display: block; }
+
+        /* LOGIN & REGISTER PAGE (AMAZON SIGN-IN CARD) */
+        .auth-wrapper {
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 24px;
+        }
+        .auth-logo { color: #0f1111; margin-bottom: 18px; text-align: center; }
+        .auth-logo .logo-text { font-size: 30px; }
+        .auth-box {
+            width: 350px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 22px 26px;
+            background: white;
+        }
+        .auth-box h2 { font-size: 28px; font-weight: 400; margin-bottom: 14px; }
+        .form-label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .amz-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #a6a6a6;
+            border-radius: 3px;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+        .amz-input:focus { border-color: #e77600; box-shadow: 0 0 3px 2px rgba(228, 121, 17, 0.5); outline: none; }
+        .btn-amz-primary {
+            width: 100%;
+            background: var(--amz-yellow);
+            border: 1px solid #fcd200;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(213,217,217,.5);
+        }
+        .btn-amz-primary:hover { background: var(--amz-yellow-hover); }
+        .btn-amz-buy {
+            width: 100%;
+            background: var(--amz-buy-orange);
+            border: 1px solid #ff8f00;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn-amz-buy:hover { background: var(--amz-buy-hover); }
+        .auth-divider {
+            width: 350px;
+            text-align: center;
+            position: relative;
+            margin: 18px 0 12px;
+            font-size: 12px;
+            color: #767676;
+        }
+        .auth-divider::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            border-top: 1px solid #e7e7e7;
+            z-index: 1;
+        }
+        .auth-divider span {
+            background: white;
+            padding: 0 8px;
+            position: relative;
+            z-index: 2;
+        }
+        .btn-create-account {
+            width: 350px;
+            background: #e7e9ec;
+            border: 1px solid #adb1b8;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #0f1111;
+        }
+        .btn-create-account:hover { background: #dcdfe3; }
+        .error-banner {
+            display: none;
+            width: 350px;
+            border: 1px solid var(--amz-red);
+            border-left: 5px solid var(--amz-red);
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            background: #fff;
+        }
+        .error-banner.visible { display: block; }
+        .error-title { color: var(--amz-red); font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+        .success-banner {
+            display: none;
+            width: 350px;
+            border: 1px solid var(--amz-green);
+            border-left: 5px solid var(--amz-green);
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            background: #fff;
+        }
+        .success-banner.visible { display: block; }
+
+        /* HOME HERO + CATEGORY CARDS */
+        .main-container { max-width: 1460px; margin: 0 auto; padding: 0 16px 32px; }
+        .hero-banner {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: white;
+            padding: 44px 48px 90px;
+            border-radius: 0 0 8px 8px;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .hero-badge { background: var(--amz-red); padding: 4px 10px; font-size: 12px; font-weight: 700; border-radius: 3px; display: inline-block; margin-bottom: 10px; }
+        .hero-banner h1 { font-size: 34px; margin-bottom: 10px; }
+        .hero-banner p { font-size: 16px; color: #e2e8f0; margin-bottom: 18px; max-width: 560px; }
+        .hero-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+            margin-top: -60px;
+            position: relative;
+            z-index: 10;
+        }
+        .amz-card {
+            background: white;
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .amz-card h3 { font-size: 20px; margin-bottom: 12px; }
+        .card-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .mini-tile { background: #f7fafa; padding: 12px; border-radius: 4px; text-align: center; cursor: pointer; border: 1px solid #eee; }
+        .mini-tile:hover { border-color: var(--amz-teal); }
+        .mini-emoji { font-size: 32px; display: block; margin-bottom: 6px; }
+        .amz-link { color: var(--amz-teal); font-size: 13px; text-decoration: none; cursor: pointer; font-weight: 600; }
+        .amz-link:hover { color: #c7511f; text-decoration: underline; }
+
+        /* PRODUCTS CATALOG (SIDEBAR + GRID) */
+        .catalog-layout { display: grid; grid-template-columns: 240px 1fr; gap: 20px; margin-top: 18px; }
+        .filter-sidebar { background: white; padding: 16px; border-radius: 4px; height: fit-content; }
+        .filter-group { margin-bottom: 18px; border-bottom: 1px solid #eee; padding-bottom: 12px; }
+        .filter-group h4 { font-size: 14px; margin-bottom: 8px; }
+        .filter-option { display: block; font-size: 13px; margin: 6px 0; cursor: pointer; color: #0f1111; }
+        .filter-option:hover { color: #c7511f; }
+        .results-header { background: white; padding: 12px 16px; border-radius: 4px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+        .product-card {
+            background: white;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: box-shadow 0.2s;
+        }
+        .product-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+        .prod-img-box {
+            height: 170px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            position: relative;
+        }
+        .deal-badge { position: absolute; top: 8px; left: 8px; background: var(--amz-red); color: white; font-size: 11px; font-weight: 700; padding: 3px 6px; border-radius: 2px; }
+        .prod-title { font-size: 15px; font-weight: 500; color: #0f1111; margin-bottom: 6px; cursor: pointer; line-height: 1.35; }
+        .prod-title:hover { color: #c7511f; }
+        .rating-row { color: #ffa41c; font-size: 14px; margin-bottom: 6px; }
+        .rating-count { color: var(--amz-teal); font-size: 12px; margin-left: 4px; }
+        .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+        .price-symbol { font-size: 13px; position: relative; top: -6px; }
+        .price-whole { font-size: 26px; font-weight: 600; }
+        .price-mrp { font-size: 12px; color: #565959; text-decoration: line-through; }
+        .prime-badge { color: #00a8e1; font-weight: 800; font-style: italic; font-size: 13px; margin-bottom: 10px; }
+        .prime-badge span { color: #565959; font-style: normal; font-weight: 400; font-size: 12px; }
+        .card-actions { display: flex; gap: 8px; margin-top: auto; }
+        .btn-secondary { background: #f0f2f2; border: 1px solid #d5d9d9; border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+        .btn-secondary:hover { background: #e3e6e6; }
+
+        /* PRODUCT DETAILS PAGE (3-COLUMN AMAZON PDP) */
+        .pdp-container { background: white; margin-top: 18px; padding: 24px; border-radius: 4px; }
+        .pdp-grid { display: grid; grid-template-columns: 340px 1fr 270px; gap: 28px; margin-top: 16px; }
+        .pdp-image { background: #f8f9fa; height: 340px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 120px; border: 1px solid #eee; }
+        .pdp-buy-box { border: 1px solid #d5d9d9; border-radius: 8px; padding: 18px; height: fit-content; }
+        .stock-text { color: var(--amz-green); font-size: 18px; font-weight: 600; margin: 10px 0; }
+        .pdp-bullets { margin-top: 14px; padding-left: 18px; font-size: 14px; line-height: 1.6; }
+
+        /* CART & ORDERS LAYOUT */
+        .cart-layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; margin-top: 18px; }
+        .cart-box, .checkout-box { background: white; padding: 20px; border-radius: 4px; }
+        .cart-item-row { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid #ddd; align-items: center; }
+        .cart-thumb { width: 90px; height: 90px; background: #f7fafa; display: flex; align-items: center; justify-content: center; font-size: 42px; border-radius: 4px; }
+        .order-card { background: white; border: 1px solid #d5d9d9; border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+        .order-header { background: #f0f2f2; padding: 12px 18px; display: flex; justify-content: space-between; font-size: 13px; color: #565959; border-bottom: 1px solid #d5d9d9; }
+        .order-body { padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; }
+
+        /* PROFILE CARDS */
+        .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+        .profile-tile { background: white; border: 1px solid #d5d9d9; border-radius: 8px; padding: 18px; display: flex; gap: 14px; align-items: flex-start; }
+
+        /* FOOTER */
+        footer { background: var(--amz-subnav); color: #ddd; text-align: center; margin-top: auto; }
+        .back-to-top { background: #37475a; padding: 12px; font-size: 13px; cursor: pointer; color: white; }
+        .back-to-top:hover { background: #485769; }
+        .footer-bottom { background: var(--amz-navy); padding: 20px; font-size: 12px; color: #999; }
+
+        @media (max-width: 900px) {
+            .catalog-layout, .pdp-grid, .cart-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- AMAZON HEADER (HIDDEN ON LOGIN & LOGOUT PAGES) -->
+<header id="navbar" style="display:none;">
+    <div class="nav-belt">
+        <div class="nav-logo" id="nav-home" onclick="showPage('home')">
+            <div>
+                <span class="logo-text">amazon</span><span class="logo-dot">.clone</span>
+                <span class="logo-smile"></span>
+            </div>
+        </div>
+
+        <div class="nav-location" onclick="showPage('profile')">
+            <span style="font-size:18px;">📍</span>
+            <div>
+                <span class="nav-line-1" id="deliver-user">Deliver to User</span>
+                <span class="nav-line-2">Mylavaram 521230</span>
+            </div>
+        </div>
+
+        <div class="nav-search">
+            <select id="category-select" autocomplete="off" onchange="filterByCategory(this.value)">
+                <option value="All" selected>All</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Computers">Computers</option>
+                <option value="Accessories">Accessories</option>
+            </select>
+            <input type="text" id="search-box" autocomplete="off" placeholder="Search Amazon.clone" onkeyup="handleSearchKey(event)" />
+            <button id="search-btn" onclick="triggerSearch()">🔍</button>
+        </div>
+
+        <div class="nav-item" id="nav-profile" onclick="showPage('profile')">
+            <span class="nav-line-1" id="nav-greeting">Hello, sign in</span>
+            <span class="nav-line-2">Account & Lists ▾</span>
+        </div>
+
+        <div class="nav-item" id="nav-orders" onclick="showPage('orders')">
+            <span class="nav-line-1">Returns</span>
+            <span class="nav-line-2">& Orders</span>
+        </div>
+
+        <div class="nav-item nav-cart-wrap" id="nav-cart" onclick="showPage('cart')">
+            <div class="cart-icon-box">
+                🛒
+                <span id="cart-badge">0</span>
+            </div>
+            <span class="nav-line-2">Cart</span>
+        </div>
+
+        <div class="nav-item" id="nav-logout" onclick="logoutUser()" style="border-color:#485769;">
+            <span class="nav-line-1" style="color:#febd69;">Session</span>
+            <span class="nav-line-2">Sign Out</span>
+        </div>
+    </div>
+
+    <div class="nav-main">
+        <a class="subnav-link" id="nav-products" onclick="openAllProducts()">☰ All Products</a>
+        <a class="subnav-link" onclick="filterQuick('Electronics')">Today's Deals</a>
+        <a class="subnav-link" onclick="filterQuick('Computers')">Computers & Laptops</a>
+        <a class="subnav-link" onclick="filterQuick('Accessories')">PC Accessories</a>
+        <a class="subnav-link" onclick="showPage('orders')">Track Orders</a>
+        <a class="subnav-link" onclick="showPage('profile')">Prime Membership</a>
+    </div>
+</header>
+
+<!-- PAGE 1: LOGIN & CREATE ACCOUNT PAGE -->
+<div id="page-login" class="page active">
+    <div class="auth-wrapper">
+        <div class="auth-logo">
+            <span class="logo-text">amazon</span><span class="logo-dot">.clone</span>
+            <span class="logo-smile" style="margin: -4px auto 0;"></span>
+        </div>
+
+        <div id="login-error-box" class="error-banner">
+            <div class="error-title">⚠️ There was a problem</div>
+            <p id="login-error" style="font-size:13px; color:#0f1111;"></p>
+        </div>
+
+        <div id="login-success-box" class="success-banner">
+            <div style="color:var(--amz-green); font-weight:700; font-size:15px; margin-bottom:4px;">✓ Account Created</div>
+            <p id="login-success-msg" style="font-size:13px; color:#0f1111;"></p>
+        </div>
+
+        <!-- SIGN IN CARD -->
+        <div id="signin-card" class="auth-box">
+            <h2>Sign in</h2>
+            <label class="form-label" for="username">Username or email</label>
+            <input type="text" id="username" class="amz-input" placeholder="Enter your username" />
+
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" class="amz-input" placeholder="Enter your password" onkeydown="if(event.key==='Enter') login()" />
+
+            <button id="login-btn" class="btn-amz-primary" onclick="login()">Sign in</button>
+
+            <p style="font-size:12px; color:#565959; margin-top:14px; line-height:1.4;">
+                By continuing, you agree to Amazon.clone's Conditions of Use and Privacy Notice.
+            </p>
+        </div>
+
+        <!-- CREATE ACCOUNT CARD (HIDDEN BY DEFAULT) -->
+        <div id="register-card" class="auth-box" style="display:none;">
+            <h2>Create account</h2>
+            <label class="form-label" for="reg-username">Your username</label>
+            <input type="text" id="reg-username" class="amz-input" placeholder="Choose a username" />
+
+            <label class="form-label" for="reg-password">Password</label>
+            <input type="password" id="reg-password" class="amz-input" placeholder="Create a password" />
+
+            <button id="register-btn" class="btn-amz-primary" onclick="registerUser()">Create your Amazon.clone account</button>
+
+            <p style="font-size:13px; margin-top:16px;">
+                Already have an account? <a class="amz-link" onclick="toggleAuthMode('signin')">Sign in ▸</a>
+            </p>
+        </div>
+
+        <div id="new-to-amz-section">
+            <div class="auth-divider"><span>New to Amazon.clone?</span></div>
+            <button id="show-register-btn" class="btn-create-account" onclick="toggleAuthMode('register')">
+                Create your Amazon.clone account
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 2: HOME PAGE -->
+<div id="page-home" class="page">
+    <div class="main-container">
+        <div class="hero-banner">
+            <div>
+                <span class="hero-badge">GREAT INDIAN & TECH FESTIVAL</span>
+                <h1 id="welcome-msg">Welcome!</h1>
+                <p>Up to 45% off on noise-canceling headphones, mechanical keyboards, 4K IPS monitors, and USB-C hubs with FREE Prime delivery.</p>
+                <button id="home-shop-now-btn" class="btn-amz-primary" style="width:auto; padding:10px 24px; font-weight:700;" onclick="openAllProducts()">
+                    Explore All Deals →
+                </button>
+            </div>
+            <div style="font-size:90px; opacity:0.9;">🎧💻🖥️</div>
+        </div>
+
+        <div class="hero-cards-grid">
+            <div class="amz-card">
+                <h3>Up to 40% off | Audio & Gaming</h3>
+                <div class="card-mini-grid">
+                    <div class="mini-tile" onclick="viewDetails(101)">
+                        <span class="mini-emoji">🎧</span>
+                        <span style="font-size:12px;">ANC Headphones</span>
+                    </div>
+                    <div class="mini-tile" onclick="viewDetails(102)">
+                        <span class="mini-emoji">⌨️</span>
+                        <span style="font-size:12px;">RGB Keyboards</span>
+                    </div>
+                    <div class="mini-tile" onclick="viewDetails(103)">
+                        <span class="mini-emoji">🖥️</span>
+                        <span style="font-size:12px;">4K Monitors</span>
+                    </div>
+                    <div class="mini-tile" onclick="viewDetails(104)">
+                        <span class="mini-emoji">🔌</span>
+                        <span style="font-size:12px;">USB-C Hubs</span>
+                    </div>
+                </div>
+                <a class="amz-link" onclick="openAllProducts()">See all offers</a>
+            </div>
+
+            <div class="amz-card">
+                <h3>Work From Home Essentials</h3>
+                <div style="background:#f7fafa; padding:24px; text-align:center; border-radius:4px; margin-bottom:14px;">
+                    <span style="font-size:68px;">🖥️</span>
+                    <p style="font-size:13px; margin-top:8px; color:#565959;">Upgrade to 27" 4K UHD HDR10 Displays</p>
+                </div>
+                <a class="amz-link" onclick="viewDetails(103)">Shop 4K Ultra HD Monitor</a>
+            </div>
+
+            <div class="amz-card">
+                <h3>Your Prime Benefits</h3>
+                <p style="font-size:14px; color:#565959; line-height:1.5; margin-bottom:14px;">
+                    Enjoy FREE One-Day Delivery, early access to Lightning Deals, and instant order tracking.
+                </p>
+                <button class="btn-amz-buy" onclick="showPage('orders')">View Your Orders</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 3: PRODUCTS CATALOG PAGE -->
+<div id="page-products" class="page">
+    <div class="main-container">
+        <div class="catalog-layout">
+            <aside class="filter-sidebar">
+                <div class="filter-group">
+                    <h4>Department</h4>
+                    <a class="filter-option" onclick="filterByCategory('All')">All Departments</a>
+                    <a class="filter-option" onclick="filterByCategory('Electronics')">Electronics</a>
+                    <a class="filter-option" onclick="filterByCategory('Computers')">Computers & Monitors</a>
+                    <a class="filter-option" onclick="filterByCategory('Accessories')">Accessories</a>
+                </div>
+                <div class="filter-group">
+                    <h4>Delivery Day</h4>
+                    <label class="filter-option"><input type="checkbox" checked disabled> ✓ Prime Tomorrow</label>
+                </div>
+                <div class="filter-group" style="border:none;">
+                    <h4>Customer Review</h4>
+                    <div style="color:#ffa41c; font-size:14px;">★★★★☆ <span style="color:#0f1111; font-size:12px;">& Up</span></div>
+                </div>
+            </aside>
+
+            <div>
+                <div class="results-header">
+                    <span id="results-count">Showing 4 results</span>
+                    <button class="btn-secondary" onclick="resetFilters()">Reset Filters</button>
+                </div>
+                <div id="product-list" class="products-grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 4: PRODUCT DETAILS PAGE -->
+<div id="page-details" class="page">
+    <div class="main-container">
+        <div class="pdp-container">
+            <a class="amz-link" id="back-to-products" onclick="showPage('products')">‹ Back to results</a>
+            <div id="detail-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 5: SHOPPING CART PAGE -->
+<div id="page-cart" class="page">
+    <div class="main-container">
+        <div class="cart-layout">
+            <div class="cart-box">
+                <h2 style="font-weight:400; border-bottom:1px solid #ddd; padding-bottom:12px;">Shopping Cart</h2>
+                <div id="cart-items"></div>
+                <p id="cart-msg" style="color:var(--amz-green); font-weight:700; margin-top:14px; font-size:15px;"></p>
+            </div>
+
+            <div class="checkout-box" style="height:fit-content;">
+                <p style="color:var(--amz-green); font-size:13px; margin-bottom:10px;">
+                    ✓ Your order qualifies for <b>FREE Prime Delivery</b>.
+                </p>
+                <h3 id="cart-total" style="font-size:18px; margin-bottom:14px;">Total: $0</h3>
+                <button id="checkout-btn" class="btn-amz-primary" onclick="placeOrder()">Proceed to Buy (Place Order)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 6: ORDERS PAGE -->
+<div id="page-orders" class="page">
+    <div class="main-container" style="max-width:1050px; margin-top:18px;">
+        <h2 style="font-weight:400; margin-bottom:16px;">Your Orders</h2>
+        <div id="orders-list">No orders placed yet.</div>
+    </div>
+</div>
+
+<!-- PAGE 7: PROFILE / YOUR ACCOUNT PAGE -->
+<div id="page-profile" class="page">
+    <div class="main-container" style="max-width:1050px; margin-top:18px;">
+        <h2 style="font-weight:400;">Your Account</h2>
+        <p id="profile-user" style="margin-top:6px; font-weight:700; color:var(--amz-teal);"></p>
+        <div class="profile-grid">
+            <div class="profile-tile" style="cursor:pointer;" onclick="showPage('orders')">
+                <span style="font-size:34px;">📦</span>
+                <div>
+                    <h4>Your Orders</h4>
+                    <p style="font-size:13px; color:#565959; margin-top:4px;">Track, return, or buy things again</p>
+                </div>
+            </div>
+            <div class="profile-tile">
+                <span style="font-size:34px;">👑</span>
+                <div>
+                    <h4>Prime Membership</h4>
+                    <p style="font-size:13px; color:#565959; margin-top:4px;">Membership Tier: <b>Prime Gold</b></p>
+                </div>
+            </div>
+            <div class="profile-tile">
+                <span style="font-size:34px;">🔒</span>
+                <div>
+                    <h4>Login & Security</h4>
+                    <p style="font-size:13px; color:#565959; margin-top:4px;">Verified account protection active</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 8: LOGOUT PAGE -->
+<div id="page-logout" class="page">
+    <div class="auth-wrapper">
+        <div class="auth-logo">
+            <span class="logo-text">amazon</span><span class="logo-dot">.clone</span>
+            <span class="logo-smile" style="margin: -4px auto 0;"></span>
+        </div>
+        <div class="auth-box" style="text-align:center;">
+            <div style="font-size:42px; margin-bottom:10px;">👋</div>
+            <h2 style="font-size:22px;">Signed Out</h2>
+            <p id="logout-msg" style="font-size:14px; color:#565959; margin-bottom:18px;">You have been safely logged out of ShopZone.</p>
+            <button id="relogin-btn" class="btn-amz-primary" onclick="showPage('login')">Sign in again</button>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER (SHOWN WHEN LOGGED IN) -->
+<footer id="app-footer" style="display:none;">
+    <div class="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">Back to top</div>
+    <div class="footer-bottom">
+        © 2026, Amazon.clone — Built for Selenium WebDriver & TestNG Automation
+    </div>
+</footer>
+
+<script>
+    // Default + custom registered accounts
+    const defaultUsers = { "ganesh": "ganesh123" };
+    let storedUsers = {};
+    try {
+        storedUsers = JSON.parse(localStorage.getItem("amz_clone_users")) || {};
+    } catch (e) {
+        storedUsers = {};
+    }
+    const validUsers = Object.assign({}, defaultUsers, storedUsers);
+
+    const products = [
+        {
+            id: 101,
+            name: "Wireless Noise-Canceling Headphones",
+            category: "Electronics",
+            price: 150,
+            mrp: 249,
+            discount: "40% off",
+            rating: "★★★★★",
+            reviews: "4,821",
+            icon: "🎧",
+            desc: "Industry-leading active noise cancellation with 40-hour battery life, multipoint Bluetooth 5.3, and plush memory foam earcups."
+        },
+        {
+            id: 102,
+            name: "Mechanical Gaming Keyboard",
+            category: "Accessories",
+            price: 90,
+            mrp: 129,
+            discount: "30% off",
+            rating: "★★★★☆",
+            reviews: "2,310",
+            icon: "⌨️",
+            desc: "Hot-swappable tactile mechanical switches, per-key customizable RGB backlighting, and aircraft-grade aluminum frame."
+        },
+        {
+            id: 103,
+            name: "4K Ultra HD Monitor",
+            category: "Computers",
+            price: 320,
+            mrp: 450,
+            discount: "29% off",
+            rating: "★★★★★",
+            reviews: "1,945",
+            icon: "🖥️",
+            desc: "27-inch IPS 3840x2160 UHD panel with HDR10, 99% sRGB color accuracy, ultra-thin bezels, and ergonomic height-adjustable stand."
+        },
+        {
+            id: 104,
+            name: "USB-C Docking Station",
+            category: "Accessories",
+            price: 65,
+            mrp: 95,
+            discount: "32% off",
+            rating: "★★★★☆",
+            reviews: "3,112",
+            icon: "🔌",
+            desc: "10-in-1 USB-C hub featuring dual 4K HDMI outputs, 100W Power Delivery pass-through charging, Gigabit Ethernet, and SD card reader."
+        }
+    ];
+
+    let currentUser = null;
+    let cart = [];
+    let orders = [];
+    let activeCategory = "All";
+
+    window.addEventListener("DOMContentLoaded", () => {
+        activeCategory = "All";
+        document.getElementById('category-select').value = "All";
+        document.getElementById('search-box').value = "";
+    });
+
+    function toggleAuthMode(mode) {
+        document.getElementById('login-error-box').classList.remove('visible');
+        document.getElementById('login-success-box').classList.remove('visible');
+        if (mode === 'register') {
+            document.getElementById('signin-card').style.display = 'none';
+            document.getElementById('new-to-amz-section').style.display = 'none';
+            document.getElementById('register-card').style.display = 'block';
+        } else {
+            document.getElementById('register-card').style.display = 'none';
+            document.getElementById('signin-card').style.display = 'block';
+            document.getElementById('new-to-amz-section').style.display = 'block';
+        }
+    }
+
+    function registerUser() {
+        const newU = document.getElementById('reg-username').value.trim();
+        const newP = document.getElementById('reg-password').value.trim();
+        const errBox = document.getElementById('login-error-box');
+        const successBox = document.getElementById('login-success-box');
+
+        if (!newU || !newP) {
+            document.getElementById('login-error').innerText = "Please enter both a username and password to create an account.";
+            errBox.classList.add('visible');
+            return;
+        }
+
+        validUsers[newU] = newP;
+        storedUsers[newU] = newP;
+        try {
+            localStorage.setItem("amz_clone_users", JSON.stringify(storedUsers));
+        } catch (e) {}
+
+        document.getElementById('reg-username').value = "";
+        document.getElementById('reg-password').value = "";
+        toggleAuthMode('signin');
+        document.getElementById('username').value = newU;
+        document.getElementById('password').value = "";
+        document.getElementById('login-success-msg').innerText = "Account '" + newU + "' created! Enter your password to sign in.";
+        successBox.classList.add('visible');
+    }
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + pageId).classList.add('active');
+        const isAuthPage = (pageId === 'login' || pageId === 'logout');
+        document.getElementById('navbar').style.display = isAuthPage ? 'none' : 'block';
+        document.getElementById('app-footer').style.display = isAuthPage ? 'none' : 'block';
+
+        if (pageId === 'products') applyProductFilters();
+        if (pageId === 'cart') renderCart();
+        if (pageId === 'orders') renderOrders();
+    }
+
+    function openAllProducts() {
+        activeCategory = "All";
+        document.getElementById('category-select').value = "All";
+        document.getElementById('search-box').value = "";
+        showPage('products');
+    }
+
+    function login() {
+        const u = document.getElementById('username').value.trim();
+        const p = document.getElementById('password').value.trim();
+        const errBox = document.getElementById('login-error-box');
+        document.getElementById('login-success-box').classList.remove('visible');
+
+        if (validUsers[u] && validUsers[u] === p) {
+            currentUser = u;
+            activeCategory = "All";
+            document.getElementById('category-select').value = "All";
+            document.getElementById('search-box').value = "";
+            document.getElementById('login-error').innerText = "";
+            errBox.classList.remove('visible');
+            document.getElementById('welcome-msg').innerText = "Welcome, " + u + "!";
+            document.getElementById('nav-greeting').innerText = "Hello, " + u;
+            document.getElementById('deliver-user').innerText = "Deliver to " + u;
+            document.getElementById('profile-user').innerText = "Logged in as: " + u;
+            showPage('home');
+        } else {
+            document.getElementById('login-error').innerText = "Invalid username or password!";
+            errBox.classList.add('visible');
+        }
+    }
+
+    function handleSearchKey(e) {
+        if (document.getElementById('page-products').classList.contains('active')) {
+            applyProductFilters();
+        } else if (e.key === 'Enter') {
+            showPage('products');
+        }
+    }
+
+    function triggerSearch() {
+        showPage('products');
+    }
+
+    function filterByCategory(cat) {
+        activeCategory = cat;
+        document.getElementById('category-select').value = cat;
+        if (!document.getElementById('page-products').classList.contains('active')) {
+            showPage('products');
+        } else {
+            applyProductFilters();
+        }
+    }
+
+    function filterQuick(cat) {
+        activeCategory = cat;
+        document.getElementById('category-select').value = cat;
+        document.getElementById('search-box').value = "";
+        showPage('products');
+    }
+
+    function resetFilters() {
+        activeCategory = "All";
+        document.getElementById('category-select').value = "All";
+        document.getElementById('search-box').value = "";
+        applyProductFilters();
+    }
+
+    function applyProductFilters() {
+        const q = document.getElementById('search-box').value.toLowerCase();
+        const filtered = products.filter(p => {
+            const matchesText = p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+            const matchesCat = (activeCategory === "All" || p.category === activeCategory);
+            return matchesText && matchesCat;
+        });
+        renderProducts(filtered);
+    }
+
+    function renderProducts(list) {
+        const container = document.getElementById('product-list');
+        document.getElementById('results-count').innerText = `1-${list.length} of ${list.length} results`;
+        container.innerHTML = "";
+        list.forEach(prod => {
+            container.innerHTML += `
+                <div class="card product-card" data-product="${prod.name}">
+                    <div>
+                        <div class="prod-img-box" onclick="viewDetails(${prod.id})">
+                            <span class="deal-badge">${prod.discount}</span>
+                            ${prod.icon}
+                        </div>
+                        <div class="prod-title" onclick="viewDetails(${prod.id})">${prod.name}</div>
+                        <div class="rating-row">${prod.rating}<span class="rating-count">${prod.reviews}</span></div>
+                        <div class="price-row">
+                            <span class="price-symbol">$</span>
+                            <span class="price-whole prod-price">${prod.price}</span>
+                            <span class="price-mrp">M.R.P.: $${prod.mrp}</span>
+                        </div>
+                        <div class="prime-badge">✓prime <span>FREE Delivery Tomorrow</span></div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-secondary" id="view-${prod.id}" onclick="viewDetails(${prod.id})">Details</button>
+                        <button class="btn-amz-primary" id="add-${prod.id}" onclick="addToCart(${prod.id})">Add to Cart</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function viewDetails(id) {
+        const p = products.find(x => x.id === id);
+        document.getElementById('detail-content').innerHTML = `
+            <div class="pdp-grid">
+                <div class="pdp-image">${p.icon}</div>
+                <div>
+                    <span style="color:var(--amz-teal); font-size:13px;">Brand: ShopZone Select | ${p.category}</span>
+                    <h2 id="detail-title" style="font-size:24px; font-weight:500; margin:6px 0;">${p.name}</h2>
+                    <div class="rating-row" style="border-bottom:1px solid #eee; padding-bottom:10px;">
+                        ${p.rating} <span class="rating-count">${p.reviews} global ratings</span>
+                    </div>
+                    <div style="margin:14px 0;">
+                        <span style="color:var(--amz-red); font-size:22px; font-weight:300;">-${p.discount}</span>
+                        <span id="detail-price" style="font-size:28px; font-weight:600; margin-left:8px;">Price: $${p.price}</span>
+                        <div style="font-size:13px; color:#565959;">M.R.P.: <span style="text-decoration:line-through;">$${p.mrp}</span></div>
+                    </div>
+                    <h4 style="margin-top:14px;">About this item</h4>
+                    <p id="detail-desc" style="font-size:14px; line-height:1.6; margin-top:6px;">${p.desc}</p>
+                    <ul class="pdp-bullets">
+                        <li>1-Year Manufacturer Warranty included</li>
+                        <li>7-Day Replacement Policy</li>
+                        <li>GST Invoice available for business purchases</li>
+                    </ul>
+                </div>
+                <div class="pdp-buy-box">
+                    <div style="font-size:24px; font-weight:600;">$${p.price}</div>
+                    <div class="prime-badge" style="margin-top:4px;">✓prime <span>FREE Delivery</span></div>
+                    <div class="stock-text">In Stock</div>
+                    <p style="font-size:12px; color:#565959; margin-bottom:14px;">Sold by Appario Retail & Fulfilled by Amazon.clone</p>
+                    <button id="detail-add-btn" class="btn-amz-primary" onclick="addToCart(${p.id})">Add to Cart</button>
+                    <button class="btn-amz-buy" onclick="addToCart(${p.id}); showPage('cart');">Buy Now</button>
+                </div>
+            </div>
+        `;
+        showPage('details');
+    }
+
+    function addToCart(id) {
+        const p = products.find(x => x.id === id);
+        cart.push(p);
+        document.getElementById('cart-badge').innerText = cart.length;
+    }
+
+    function renderCart() {
+        const container = document.getElementById('cart-items');
+        container.innerHTML = "";
+        let total = 0;
+        if (cart.length === 0) {
+            container.innerHTML = "<p style='padding:20px 0; color:#565959;'>Your Amazon.clone Cart is empty.</p>";
+        }
+        cart.forEach((item, idx) => {
+            total += item.price;
+            container.innerHTML += `
+                <div class="card cart-item-row">
+                    <div class="cart-thumb">${item.icon}</div>
+                    <div style="flex:1;">
+                        <h4 style="font-size:16px; font-weight:500;">${item.name}</h4>
+                        <div style="color:var(--amz-green); font-size:12px; margin:4px 0;">In Stock</div>
+                        <div class="prime-badge" style="margin-bottom:6px;">✓prime</div>
+                        <button class="btn-secondary" id="remove-${idx}" onclick="removeFromCart(${idx})">Delete</button>
+                    </div>
+                    <div style="font-size:18px; font-weight:700;">$${item.price}</div>
+                </div>`;
+        });
+        document.getElementById('cart-total').innerText = "Total: $" + total;
+    }
+
+    function removeFromCart(idx) {
+        cart.splice(idx, 1);
+        document.getElementById('cart-badge').innerText = cart.length;
+        renderCart();
+    }
+
+    function placeOrder() {
+        if (cart.length === 0) return;
+        const orderId = "ORD-" + (1000 + orders.length + 1);
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        const itemNames = cart.map(i => i.name).join(", ");
+        orders.push({ id: orderId, count: cart.length, total: total, items: itemNames, status: "Confirmed" });
+        cart = [];
+        document.getElementById('cart-badge').innerText = "0";
+        document.getElementById('cart-msg').innerText = "Order placed successfully! ID: " + orderId;
+        renderCart();
+    }
+
+    function renderOrders() {
+        const container = document.getElementById('orders-list');
+        if (orders.length === 0) {
+            container.innerHTML = "<div class='cart-box'>No orders placed yet.</div>";
+            return;
+        }
+        container.innerHTML = "";
+        orders.forEach(o => {
+            container.innerHTML += `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div><span>ORDER PLACED</span><br><b>Today</b></div>
+                        <div><span>TOTAL</span><br><b>$${o.total}</b></div>
+                        <div><span>SHIP TO</span><br><b>${currentUser || 'Customer'}</b></div>
+                        <div><span>ORDER # <b>${o.id}</b></span></div>
+                    </div>
+                    <div class="order-body">
+                        <div>
+                            <div style="color:var(--amz-green); font-weight:700; font-size:16px; margin-bottom:6px;">Status: ${o.status}</div>
+                            <p style="font-size:14px;"><b>${o.id}</b> (${o.count} items) — ${o.items}</p>
+                        </div>
+                        <button class="btn-amz-primary" style="width:auto;" onclick="openAllProducts()">Buy it again</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function logoutUser() {
+        currentUser = null;
+        cart = [];
+        activeCategory = "All";
+        document.getElementById('category-select').value = "All";
+        document.getElementById('search-box').value = "";
+        document.getElementById('cart-badge').innerText = "0";
+        showPage('logout');
+    }
+</script>
+</body>
+</html>
