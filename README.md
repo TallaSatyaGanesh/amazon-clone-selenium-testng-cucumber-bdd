@@ -10,7 +10,6 @@ An end-to-end web test automation framework built using **Java 17**, **Selenium 
 * **Test Framework:** TestNG (`7.10.2`)
 * **BDD Framework:** Cucumber Java & Cucumber TestNG (`7.20.1`)
 * **Design Pattern:** Page Object Model (POM)
-
 ---
 
 ## Project Structure
