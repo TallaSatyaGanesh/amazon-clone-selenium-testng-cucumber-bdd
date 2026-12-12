@@ -3,7 +3,6 @@
 An end-to-end web test automation framework built using **Java 17**, **Selenium WebDriver 4**, **TestNG 7**, **Page Object Model (POM)**, and **Cucumber BDD 7 (Gherkin)** for an 8-page interactive E-Commerce web application (`app.html`).
 
 ---
-
 ## Tech Stack
 * **Language:** Java 17
 * **Build Tool:** Apache Maven
